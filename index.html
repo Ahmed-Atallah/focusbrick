@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1622">
+<meta name="description" content="FocusBrick turns focused work into a home you build, one milestone at a time.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>ورشة البنّاء</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b1622;
+  --panel: #132a40;
+  --panel2: #0f2236;
+  --line: #2a4a6a;
+  --blue: #4a9fd8;
+  --amber: #e8a33d;
+  --brick: #c45c3e;
+  --green: #5fae7c;
+  --text: #e8f1f8;
+  --dim: #7a93a8;
+  --danger: #e07a6a;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  background:var(--bg);
+  font-family:'Cairo',sans-serif;
+  color:var(--text);
+  min-height:100vh;
+  padding:16px 12px 80px;
+}
+.wrap{max-width:480px;margin:0 auto;}
+
+header{margin-bottom:18px;}
+.htop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;}
+h1{font-size:24px;font-weight:800;line-height:1.2;}
+h1 span{display:block;font-size:10px;letter-spacing:3px;color:var(--dim);font-weight:600;margin-top:2px;}
+.stats{display:flex;gap:12px;flex-wrap:wrap;}
+.stat{text-align:center;}
+.stat b{display:block;font-family:'JetBrains Mono',monospace;font-size:16px;color:var(--amber);}
+.stat span{font-size:10px;color:var(--dim);}
+
+.rank-row{display:flex;align-items:center;gap:8px;margin-top:8px;}
+.rank-badge{background:var(--panel2);border:1px solid var(--blue);color:var(--amber);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;}
+.rank-bar{flex:1;height:6px;background:var(--panel2);border-radius:4px;overflow:hidden;}
+.rank-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--amber));border-radius:4px;transition:width .4s;}
+.rank-next{font-size:10px;color:var(--dim);white-space:nowrap;}
+
+.daily-msg{
+  background:linear-gradient(135deg,#1a3a5c,#132a40);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:14px 16px;
+  margin-bottom:16px;
+  font-size:14px;
+  line-height:1.6;
+  position:relative;
+}
+.daily-msg::before{
+  content:"رسالة اليوم";
+  position:absolute;
+  top:-9px;right:14px;
+  background:var(--bg);
+  padding:0 8px;
+  font-size:10px;
+  color:var(--blue);
+  letter-spacing:1px;
+}
+
+.panel{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:16px;
+  margin-bottom:14px;
+  position:relative;
+}
+.panel::before{
+  content:attr(data-label);
+  position:absolute;
+  top:-9px;right:14px;
+  background:var(--bg);
+  padding:0 8px;
+  font-size:10px;
+  color:var(--blue);
+  letter-spacing:1px;
+}
+
+input,select,textarea{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  color:var(--text);
+  border-radius:6px;
+  padding:10px 12px;
+  font-family:'Cairo',sans-serif;
+  font-size:14px;
+  width:100%;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);}
+
+.add-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.add-row input[name="task-name"]{flex:1;min-width:140px;}
+.add-row input[name="task-min"]{width:70px;}
+.quick-presets{display:flex;gap:6px;margin-top:8px;width:100%;flex-wrap:wrap;}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--dim);padding:4px 10px;border-radius:4px;font-size:12px;cursor:pointer;}
+.chip:active{color:var(--amber);border-color:var(--amber);}
+
+button{
+  border:none;border-radius:6px;
+  font-family:'Cairo',sans-serif;font-weight:600;font-size:13.5px;
+  padding:9px 14px;cursor:pointer;
+}
+.btn-add{background:var(--blue);color:#04141f;}
+.btn-start{background:var(--amber);color:#1a1208;}
+.btn-ghost{background:transparent;color:var(--dim);border:1px solid var(--line);}
+.btn-danger{background:transparent;color:var(--danger);border:1px solid #6b332a;}
+.btn-sm{padding:6px 10px;font-size:12px;}
+.btn-green{background:var(--green);color:#0a1f12;}
+
+.filter-row{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px;}
+.filter-btn{background:transparent;border:none;color:var(--dim);padding:5px 12px;border-radius:6px;font-size:12px;white-space:nowrap;}
+.filter-btn.active{background:var(--panel2);color:var(--amber);border:1px solid var(--line);}
+
+.task{display:flex;align-items:center;gap:8px;padding:11px 4px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+.task:last-child{border-bottom:none;}
+.dot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+.task .name{flex:1;font-size:14.5px;min-width:90px;}
+.task .meta{font-size:11px;color:var(--dim);font-family:'JetBrains Mono',monospace;}
+.task .actions{display:flex;gap:5px;}
+.empty{color:var(--dim);font-size:13px;text-align:center;padding:16px 0;}
+
+.goal-row{display:flex;align-items:center;gap:10px;}
+.goal-row input{width:70px;}
+.goal-bar{flex:1;height:10px;background:var(--panel2);border-radius:5px;overflow:hidden;}
+.goal-fill{height:100%;background:var(--blue);border-radius:5px;transition:width .4s;}
+.goal-label{font-size:11px;color:var(--dim);font-family:'JetBrains Mono',monospace;white-space:nowrap;}
+
+.chart{display:flex;align-items:flex-end;gap:6px;height:90px;padding-top:6px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;}
+.bar{width:100%;max-width:32px;background:var(--blue);border-radius:3px 3px 0 0;min-height:2px;}
+.bar.hit{background:var(--green);}
+.bar-day{font-size:10px;color:var(--dim);}
+
+.breakdown-row{margin-bottom:10px;}
+.breakdown-top{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;}
+.breakdown-bar{height:7px;background:var(--panel2);border-radius:4px;overflow:hidden;}
+.breakdown-fill{height:100%;border-radius:4px;}
+
+.log-item{display:flex;justify-content:space-between;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:13px;}
+.log-item:last-child{border-bottom:none;}
+.lmeta{color:var(--dim);font-family:'JetBrains Mono',monospace;font-size:11px;}
+
+.wall{display:flex;flex-direction:column-reverse;gap:3px;padding:12px;background:var(--panel2);border-radius:8px;min-height:50px;}
+.course{display:flex;gap:3px;flex-wrap:wrap;}
+.brick{height:20px;flex:1 1 40px;max-width:60px;border-radius:2px;animation:lay .35s ease;}
+.brick.programming{background:var(--brick);}
+.brick.english{background:var(--blue);}
+.brick.other{background:var(--amber);}
+.brick.break{background:var(--green);}
+@keyframes lay{from{transform:scale(.5) translateY(8px);opacity:0;}to{transform:none;opacity:1;}}
+/* FocusBrick architectural build view */
+.house-build{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#172f45 0%,#14283a 68%,#172f35 100%);padding:10px 10px 12px;}
+.house-build svg{display:block;width:100%;height:auto;max-height:260px;}
+.house-build .build-part{transition:opacity .65s ease,transform .65s ease;transform-box:fill-box;transform-origin:center bottom;}
+.house-build .build-part.pending{opacity:.10;}
+.house-build .build-part.done{opacity:1;transform:translateY(0);}
+.house-build .build-status{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:12px;color:var(--dim);}
+.house-build .build-progress{height:7px;background:rgba(255,255,255,.09);border-radius:99px;overflow:hidden;margin-top:8px;}
+.house-build .build-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#5fae7c,#e8a33d);border-radius:99px;transition:width .7s ease;}
+.house-build .build-stage{color:var(--amber);font-weight:700;}
+@media(min-width:700px){.wrap{max-width:760px}.house-build svg{max-height:320px}}
+
+.wall-legend{display:flex;gap:12px;margin-top:10px;font-size:11px;color:var(--dim);flex-wrap:wrap;}
+.wall-legend span{display:inline-flex;align-items:center;gap:4px;}
+.wall-legend i{width:9px;height:9px;border-radius:2px;display:inline-block;}
+
+.ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.ach{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:10px;
+  text-align:center;
+  opacity:.45;
+  transition:.3s;
+}
+.ach.unlocked{opacity:1;border-color:var(--amber);}
+.ach .icon{font-size:22px;margin-bottom:4px;}
+.ach .title{font-size:12px;font-weight:700;}
+.ach .desc{font-size:10px;color:var(--dim);margin-top:2px;}
+
+.overlay{position:fixed;inset:0;background:rgba(6,12,20,.94);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;}
+.overlay.show{display:flex;}
+.timer-card{background:var(--panel);border:1px solid var(--blue);border-radius:14px;padding:28px 20px;text-align:center;max-width:340px;width:100%;}
+.timer-card .tname{font-size:15px;color:var(--dim);margin-bottom:6px;}
+.timer-card .clock{font-family:'JetBrains Mono',monospace;font-size:52px;font-weight:700;color:var(--amber);letter-spacing:2px;margin:8px 0 14px;}
+.quote{font-size:13px;color:var(--text);min-height:38px;opacity:.85;margin-bottom:16px;line-height:1.55;}
+.timer-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+
+.congrats{position:fixed;inset:0;background:rgba(6,12,20,.96);display:none;align-items:center;justify-content:center;z-index:60;padding:20px;text-align:center;}
+.congrats.show{display:flex;}
+.congrats-box{max-width:320px;}
+.congrats h2{font-size:26px;margin-bottom:8px;}
+.congrats p{color:var(--dim);margin-bottom:18px;line-height:1.5;}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--amber);color:#1a1208;padding:10px 16px;border-radius:8px;font-weight:600;font-size:13.5px;opacity:0;pointer-events:none;transition:.3s;z-index:70;max-width:90vw;text-align:center;}
+.toast.show{opacity:1;pointer-events:auto;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="htop">
+    <h1>ورشة البنّاء<span>BUILDER'S WORKSHOP</span></h1>
+    <div class="stats">
+      <div class="stat"><b id="stat-hours">0</b><span>ساعة</span></div>
+      <div class="stat"><b id="stat-streak">0</b><span>التزام</span></div>
+      <div class="stat"><b id="stat-longest">0</b><span>أطول</span></div>
+      <div class="stat"><b id="stat-xp">0</b><span>XP</span></div>
+    </div>
+  </div>
+  <div class="rank-row">
+    <div class="rank-badge" id="rank-badge">الهاوي الشغوف</div>
+    <div class="rank-bar"><div class="rank-fill" id="rank-fill" style="width:0%"></div></div>
+    <div class="rank-next" id="rank-next"></div>
+  </div>
+</header>
+
+<div class="daily-msg" id="daily-msg">جاري تحميل رسالة اليوم...</div>
+
+<div class="panel" data-label="اسمك">
+  <input type="text" id="user-name" placeholder="اكتب اسمك عشان أناديك بيه">
+</div>
+
+<div class="panel" data-label="مهمة جديدة">
+  <div class="add-row">
+    <input type="text" id="task-name" placeholder="اسم المهمة">
+    <select id="task-cat"></select>
+    <input type="number" id="task-min" placeholder="د" min="1" value="25">
+    <button class="btn-add" id="add-btn">ضيف</button>
+  </div>
+  <div class="quick-presets">
+    <span style="font-size:11px;color:var(--dim);">سريع:</span>
+    <button class="chip" onclick="setMin(15)">15</button>
+    <button class="chip" onclick="setMin(25)">25</button>
+    <button class="chip" onclick="setMin(45)">45</button>
+    <button class="chip" onclick="setMin(60)">60</button>
+  </div>
+</div>
+
+<div class="panel" data-label="هدف اليوم">
+  <div class="goal-row">
+    <input type="number" id="goal-input" min="10" value="60">
+    <div class="goal-bar"><div class="goal-fill" id="goal-fill"></div></div>
+    <div class="goal-label" id="goal-label">0 / 60 د</div>
+  </div>
+</div>
+
+<div class="panel" data-label="المهام">
+  <div class="filter-row" id="filter-row"></div>
+  <div id="task-list"></div>
+</div>
+
+<div class="panel" data-label="الإنجازات">
+  <div class="ach-grid" id="ach-grid"></div>
+</div>
+
+<div class="panel" data-label="نسبة الالتزام">
+  <div class="goal-row">
+    <div class="goal-bar"><div class="goal-fill" id="consistency-fill" style="background:var(--blue)"></div></div>
+    <div class="goal-label" id="consistency-label">0%</div>
+  </div>
+  <div style="font-size:11px;color:var(--dim);margin-top:6px;">نسبة الأيام اللي ذاكرت فيها من آخر 14 يوم</div>
+</div>
+
+<div class="panel" data-label="أفضل وقت ليك">
+  <div id="best-time-text" style="font-size:13.5px;color:var(--text);">لسه مفيش بيانات كفاية</div>
+</div>
+
+<div class="panel" data-label="التفصيل حسب النوع">
+  <div id="breakdown"></div>
+</div>
+
+<div class="panel" data-label="آخر 7 أيام">
+  <div class="chart" id="chart"></div>
+</div>
+
+<div class="panel" data-label="مشروع بيتك">
+  <div class="house-build" id="wall" aria-live="polite"></div>
+  <div style="font-size:11px;color:var(--dim);margin-top:9px;line-height:1.7">كل دقيقة تركيز بتقرّبك من مرحلة جديدة في بناء بيتك. الإنجاز الحقيقي بيتراكم خطوة بخطوة.</div>
+</div>
+
+<div class="panel" data-label="سجل الجلسات">
+  <div id="log-list"></div>
+</div>
+
+<div class="panel" data-label="تذكير يومي">
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <input type="time" id="reminder-time" value="21:00" style="width:auto;flex:1;min-width:110px;">
+    <button class="btn-add btn-sm" id="reminder-save-btn">فعّل</button>
+    <button class="btn-ghost btn-sm" id="reminder-cancel-btn">إلغاء</button>
+  </div>
+  <div style="font-size:11px;color:var(--dim);margin-top:8px;" id="reminder-status">التذكير متوقف</div>
+</div>
+
+<div class="panel" data-label="إعدادات">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="btn-ghost" id="export-btn">تصدير</button>
+    <label class="btn-ghost" for="import-file" style="padding:9px 14px;cursor:pointer;">استيراد</label>
+    <input type="file" id="import-file" accept=".json" style="display:none">
+    <button class="btn-ghost" id="mute-btn">🔊 الصوت</button>
+  </div>
+</div>
+
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="timer-card">
+    <div class="tname" id="timer-name">—</div>
+    <div class="clock" id="timer-clock">00:00</div>
+    <div class="quote" id="timer-quote"></div>
+    <div class="timer-actions" id="timer-actions">
+      <button class="btn-ghost" id="pause-btn">وقف</button>
+      <button class="btn-danger" id="cancel-btn">قفل</button>
+    </div>
+  </div>
+</div>
+
+<div class="congrats" id="congrats">
+  <div class="congrats-box">
+    <h2 id="congrats-title">عاش!</h2>
+    <p id="congrats-msg"></p>
+    <button class="btn-start" onclick="closeCongrats()">يلا نكمل</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const QUOTES = [
+  "الطوبة اللي بتحطها دلوقتي هي اللي هتبني بيها بيتك بكرة.",
+  "مفيش حيطة اتبنت من غير طوبة واحدة الأول.",
+  "شوية شوية، والبيت بيتشيد.",
+  "الاستمرارية هي اللي بتفرق، مش الحماس يوم واحد.",
+  "خطوة صغيرة النهارده أحسن من صفر خطوات.",
+  "كل دقيقة بتذاكرها دلوقتي، هي طوبة في مستقبلك.",
+  "أنت بتبني نسخة أقوى من نفسك كل يوم.",
+  "اللي بيخلص شغله النهارده، بيريح باله بكرة."
+];
+
+const DAILY_MSGS = [
+  "اليوم فرصة جديدة تثبت لنفسك إنك قادر.",
+  "مفيش حاجة مستحيلة لو بدأت دلوقتي.",
+  "ركز ساعة واحدة بس، وهتحس بالفرق.",
+  "أنت مش بتذاكر، أنت بتبني مستقبلك.",
+  "كل جلسة بتخلصها هي انتصار صغير.",
+  "الاستمرارية أقوى من الحماس المؤقت.",
+  "ابدأ دلوقتي، حتى لو مش مستعد 100%."
+];
+
+const RANKS = [
+  { name: 'الهاوي الشغوف', min: 0 },
+  { name: 'طليعة الملتزمين', min: 300 },
+  { name: 'خبير الإتقان', min: 900 },
+  { name: 'مايسترو الوقت', min: 1800 },
+  { name: 'قمة الإنجاز', min: 3600 },
+  { name: 'الأسطورة الحية', min: 7200 }
+];
+
+const ACHIEVEMENTS = [
+  { id: 'first', title: 'أول طوبة', desc: 'أكمل أول جلسة', icon: '🧱', check: s => s.length >= 1 },
+  { id: 'hour', title: 'ساعة كاملة', desc: 'اجمع 60 دقيقة', icon: '⏰', check: s => totalMin(s) >= 60 },
+  { id: 'streak3', title: 'ثلاثة أيام', desc: 'التزام 3 أيام', icon: '🔥', check: (s, m) => m.streak.count >= 3 },
+  { id: 'streak7', title: 'أسبوع نار', desc: 'التزام 7 أيام', icon: '🔥🔥', check: (s, m) => m.streak.count >= 7 },
+  { id: 'bricks20', title: '20 طوبة', desc: 'أكمل 20 جلسة', icon: '🏆', check: s => s.length >= 20 },
+  { id: 'hours10', title: '10 ساعات', desc: 'اجمع 10 ساعات', icon: '💪', check: s => totalMin(s) >= 600 }
+];
+
+const DEFAULT_CATS = [
+  { id: 'programming', name: 'برمجة', color: '#c45c3e' },
+  { id: 'english', name: 'انجليزي', color: '#4a9fd8' },
+  { id: 'other', name: 'حاجة تانية', color: '#e8a33d' }
+];
+
+let tasks = [];
+let sessions = [];
+let meta = {
+  streak: { count: 0, longest: 0, lastDate: null },
+  dailyGoalMin: 60,
+  soundMuted: false,
+  userName: '',
+  xp: 0,
+  unlockedAch: [],
+  categories: DEFAULT_CATS,
+  reminderOn: false,
+  reminderHour: 21,
+  reminderMinute: 0
+};
+let activeTimer = null;
+let activeFilter = 'all';
+
+const $ = id => document.getElementById(id);
+
+function totalMin(arr) {
+  return arr.filter(s => s.cat !== 'break').reduce((a, b) => a + b.min, 0);
+}
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function dateStrOf(ts) {
+  const d = new Date(ts);
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function speak(text) {
+  if (meta.soundMuted) return;
+  if (window.Android && window.Android.speak) {
+    window.Android.speak(text);
+  }
+}
+
+function vibratePattern(str) {
+  if (window.Android && window.Android.vibratePattern) {
+    window.Android.vibratePattern(str);
+  }
+}
+
+function autoBackup() {
+  if (window.Android && window.Android.autoBackup) {
+    try {
+      const data = { tasks, sessions, meta, date: new Date().toISOString() };
+      window.Android.autoBackup(JSON.stringify(data));
+    } catch(e) {}
+  }
+}
+
+function pushWidgetData() {
+  if (!(window.Android && window.Android.updateWidgetData)) return;
+  const today = todayStr();
+  const todayMin = sessions.filter(s => dateStrOf(s.ts) === today && s.cat !== 'break').reduce((a, b) => a + b.min, 0);
+  try {
+    window.Android.updateWidgetData(String(meta.streak.count), String(todayMin), String(meta.dailyGoalMin || 60));
+  } catch(e) {}
+}
+
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function loadState() {
+  try { tasks = JSON.parse(localStorage.getItem('workshop:tasks') || '[]'); } catch(e) { tasks = []; }
+  try { sessions = JSON.parse(localStorage.getItem('workshop:sessions') || '[]'); } catch(e) { sessions = []; }
+  try {
+    const m = JSON.parse(localStorage.getItem('workshop:meta') || '{}');
+    meta = Object.assign(meta, m);
+    if (!meta.categories) meta.categories = DEFAULT_CATS;
+    if (!meta.unlockedAch) meta.unlockedAch = [];
+  } catch(e) {}
+
+  $('user-name').value = meta.userName || '';
+  $('goal-input').value = meta.dailyGoalMin || 60;
+  if (meta.reminderOn) {
+    $('reminder-time').value = String(meta.reminderHour).padStart(2,'0') + ':' + String(meta.reminderMinute).padStart(2,'0');
+  }
+  updateMuteBtn();
+  updateReminderStatus();
+  renderCategories();
+  renderAll();
+  showDailyMessage();
+  resumeTimer();
+}
+
+function saveTasks() { localStorage.setItem('workshop:tasks', JSON.stringify(tasks)); }
+function saveSessions() { localStorage.setItem('workshop:sessions', JSON.stringify(sessions)); }
+function saveMeta() { localStorage.setItem('workshop:meta', JSON.stringify(meta)); }
+
+function showDailyMessage() {
+  const name = meta.userName ? meta.userName : 'يا بطل';
+  const msg = DAILY_MSGS[new Date().getDay() % DAILY_MSGS.length];
+  $('daily-msg').textContent = name + '، ' + msg;
+}
+
+$('user-name').addEventListener('input', () => {
+  meta.userName = $('user-name').value.trim();
+  saveMeta();
+  showDailyMessage();
+});
+
+function setMin(m) { $('task-min').value = m; }
+
+function renderCategories() {
+  const sel = $('task-cat');
+  sel.innerHTML = '';
+  meta.categories.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = c.name;
+    sel.appendChild(opt);
+  });
+
+  const filters = $('filter-row');
+  filters.innerHTML = `<button class="filter-btn ${activeFilter==='all'?'active':''}" onclick="filterTasks('all')">الكل</button>`;
+  meta.categories.forEach(c => {
+    filters.innerHTML += `<button class="filter-btn ${activeFilter===c.id?'active':''}" onclick="filterTasks('${c.id}')">${c.name}</button>`;
+  });
+}
+
+function filterTasks(cat) {
+  activeFilter = cat;
+  renderCategories();
+  renderTasks();
+}
+
+function renderAll() {
+  renderTasks();
+  renderStats();
+  renderGoal();
+  renderChart();
+  renderBreakdown();
+  renderWall();
+  renderLog();
+  renderAchievements();
+  renderConsistency();
+  renderBestTime();
+  pushWidgetData();
+}
+
+function renderStats() {
+  const mins = totalMin(sessions);
+  $('stat-hours').textContent = (mins / 60).toFixed(1);
+  $('stat-streak').textContent = meta.streak.count;
+  $('stat-longest').textContent = meta.streak.longest || meta.streak.count;
+  $('stat-xp').textContent = meta.xp || 0;
+
+  let idx = 0;
+  for (let i = 0; i < RANKS.length; i++) {
+    if (mins >= RANKS[i].min) idx = i;
+  }
+  $('rank-badge').textContent = RANKS[idx].name;
+  if (idx < RANKS.length - 1) {
+    const cur = RANKS[idx].min, next = RANKS[idx + 1].min;
+    const pct = Math.min(100, Math.round(((mins - cur) / (next - cur)) * 100));
+    $('rank-fill').style.width = pct + '%';
+    $('rank-next').textContent = 'باقي ' + Math.ceil((next - mins) / 60) + 'س';
+  } else {
+    $('rank-fill').style.width = '100%';
+    $('rank-next').textContent = 'أعلى مستوى';
+  }
+}
+
+function renderTasks() {
+  const list = $('task-list');
+  list.innerHTML = '';
+  const filtered = activeFilter === 'all' ? tasks : tasks.filter(t => t.cat === activeFilter);
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty">مفيش مهام. ضيف مهمة جديدة!</div>';
+    return;
+  }
+  filtered.forEach(t => {
+    const cat = meta.categories.find(c => c.id === t.cat) || { color: '#e8a33d' };
+    const row = document.createElement('div');
+    row.className = 'task';
+    row.innerHTML = `
+      <div class="dot" style="background:${cat.color}"></div>
+      <div class="name">${escapeHtml(t.name)}</div>
+      <div class="meta">${t.min} د</div>
+      <div class="actions">
+        <button class="btn-start btn-sm" onclick="startTimer('${t.id}')">ابدأ</button>
+        <button class="btn-danger btn-sm" onclick="deleteTask('${t.id}')">حذف</button>
+      </div>`;
+    list.appendChild(row);
+  });
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderGoal() {
+  const today = todayStr();
+  const todayMin = sessions.filter(s => dateStrOf(s.ts) === today && s.cat !== 'break').reduce((a, b) => a + b.min, 0);
+  const goal = meta.dailyGoalMin || 60;
+  const pct = Math.min(100, Math.round((todayMin / goal) * 100));
+  $('goal-fill').style.width = pct + '%';
+  $('goal-fill').style.background = todayMin >= goal ? 'var(--green)' : 'var(--blue)';
+  $('goal-label').textContent = todayMin + ' / ' + goal + ' د';
+}
+
+function renderChart() {
+  const chart = $('chart');
+  chart.innerHTML = '';
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    days.push(d);
+  }
+  const totals = days.map(d => {
+    const key = dateStrOf(d.getTime());
+    return sessions.filter(s => dateStrOf(s.ts) === key && s.cat !== 'break').reduce((a, b) => a + b.min, 0);
+  });
+  const max = Math.max(meta.dailyGoalMin, ...totals, 10);
+  const labels = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
+  days.forEach((d, i) => {
+    const h = Math.max(2, Math.round((totals[i] / max) * 78));
+    const hit = totals[i] >= meta.dailyGoalMin;
+    const col = document.createElement('div');
+    col.className = 'bar-col';
+    col.innerHTML = `<div class="bar ${hit ? 'hit' : ''}" style="height: ${h}px"></div><div class="bar-day">${labels[d.getDay()]}</div>`;
+    chart.appendChild(col);
+  });
+}
+
+function renderBreakdown() {
+  const box = $('breakdown');
+  box.innerHTML = '';
+  const work = sessions.filter(s => s.cat !== 'break');
+  const total = totalMin(work);
+  if (!total) {
+    box.innerHTML = '<div class="empty">لسه مفيش وقت متسجل</div>';
+    return;
+  }
+  meta.categories.forEach(cat => {
+    const catMin = work.filter(s => s.cat === cat.id).reduce((a, b) => a + b.min, 0);
+    const pct = Math.round((catMin / total) * 100);
+    box.innerHTML += `
+      <div class="breakdown-row">
+        <div class="breakdown-top"><span>${cat.name}</span><span> ${(catMin/60).toFixed(1)}س (${pct}%)</span></div>
+        <div class="breakdown-bar"><div class="breakdown-fill" style="width:${pct}%;background: ${cat.color}"></div></div>
+      </div>`;
+  });
+}
+
+function renderWall() {
+  const wall = $('wall');
+  if (!wall) return;
+  const minutes = sessions.filter(s => s.cat !== 'break').reduce((sum, s) => sum + (Number(s.min) || 0), 0);
+  const stages = [
+    {at:0, name:'تجهيز الأرض', en:'Site preparation'},
+    {at:60, name:'صبّ الأساسات', en:'Foundation'},
+    {at:180, name:'بناء الجدران', en:'Walls'},
+    {at:330, name:'الأبواب والنوافذ', en:'Doors & windows'},
+    {at:480, name:'إنشاء السقف', en:'Roof'},
+    {at:660, name:'التشطيبات', en:'Finishing'},
+    {at:900, name:'الحديقة واللمسات الأخيرة', en:'Landscape'}
+  ];
+  let current = 0;
+  stages.forEach((stage, i) => { if (minutes >= stage.at) current = i; });
+  const next = stages[Math.min(current + 1, stages.length - 1)];
+  const currentAt = stages[current].at;
+  const nextAt = next.at;
+  const pct = current === stages.length - 1 ? 100 : Math.max(0, Math.min(100, ((minutes-currentAt)/(nextAt-currentAt))*100));
+  const done = i => current >= i;
+  const part = (i, markup) => `<g class="build-part ${done(i)?'done':'pending'}">${markup}</g>`;
+  wall.innerHTML = `
+    <svg viewBox="0 0 360 220" role="img" aria-label="منزل يتطور مع إنجاز جلسات التركيز">
+      <defs>
+        <linearGradient id="houseWall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d7ad"/><stop offset="1" stop-color="#bd9870"/></linearGradient>
+        <linearGradient id="roofGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b86c50"/><stop offset="1" stop-color="#754536"/></linearGradient>
+        <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#426b55"/><stop offset="1" stop-color="#234638"/></linearGradient>
+        <filter id="houseShadow" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity=".28"/></filter>
+      </defs>
+      <circle cx="292" cy="34" r="17" fill="#e8b76b" opacity=".9"/>
+      <path d="M0 178 Q85 164 180 177 T360 173 V220 H0Z" fill="url(#groundGrad)"/>
+      <path d="M30 181 Q180 168 330 181" fill="none" stroke="#80a47b" stroke-width="2" opacity=".55"/>
+      ${part(1, '<path d="M73 174 L112 160 L260 160 L292 174 L252 188 L105 188Z" fill="#788896" stroke="#c5d0d6" stroke-width="2"/><path d="M105 188 V194 L252 194 V188" fill="#596b78"/>')}
+      ${part(2, '<g filter="url(#houseShadow)"><path d="M104 92 L235 92 L235 163 L104 163Z" fill="url(#houseWall)" stroke="#8f765d" stroke-width="2"/><path d="M104 92 L78 111 L78 165 L104 163Z" fill="#a98665" stroke="#80664f" stroke-width="2"/><path d="M235 92 L263 110 L263 165 L235 163Z" fill="#d0ae83" stroke="#80664f" stroke-width="2"/></g>')}
+      ${part(3, '<g><rect x="126" y="116" width="31" height="31" rx="2" fill="#86b9cf" stroke="#725e4b" stroke-width="3"/><path d="M141.5 116 V147 M126 131.5 H157" stroke="#e7f3f5" stroke-width="2"/><rect x="185" y="119" width="30" height="44" rx="2" fill="#79543d" stroke="#5d402f" stroke-width="3"/><circle cx="208" cy="142" r="2" fill="#e8c17d"/></g>')}
+      ${part(4, '<path d="M85 101 L166 42 L253 101 L240 111 L166 60 L99 111Z" fill="url(#roofGrad)" stroke="#573b34" stroke-width="3"/><path d="M166 42 L166 60" stroke="#e1a07b" stroke-width="2"/>')}
+      ${part(5, '<g><path d="M166 60 L166 91" stroke="#e8c17d" stroke-width="3"/><rect x="111" y="96" width="116" height="5" fill="#f5e5ca" opacity=".9"/><path d="M112 165 H229" stroke="#f4e7d3" stroke-width="3"/><rect x="174" y="78" width="13" height="9" fill="#80634a"/></g>')}
+      ${part(6, '<g><path d="M45 181 Q50 164 58 181 M53 182 Q60 158 67 181 M281 182 Q288 160 296 182 M292 182 Q302 163 310 182" fill="#6ea77a" stroke="#9ac18b" stroke-width="2"/><path d="M35 186 H325" stroke="#b4c99b" stroke-width="2" stroke-dasharray="4 4"/></g>')}
+      <path d="M105 163 H235" stroke="#f3e2c7" stroke-width="2" opacity=".5"/>
+    </svg>
+    <div class="build-status"><span class="build-stage">${stages[current].name}</span><span>${Math.floor(minutes/60)} س ${minutes%60} د من التركيز</span></div>
+    <div class="build-progress"><span style="width:${pct.toFixed(1)}%"></span></div>
+    <div class="build-status"><span>المرحلة التالية: ${current===stages.length-1?'اكتمل بناء البيت':next.name}</span><span>${current===stages.length-1?'100%':Math.round(pct)+'%'}</span></div>`;
+}
+
+function renderLog() {
+  const log = $('log-list');
+  log.innerHTML = '';
+  if (!sessions.length) {
+    log.innerHTML = '<div class="empty">مفيش جلسات لسه</div>';
+    return;
+  }
+  sessions.slice(-12).reverse().forEach(s => {
+    const d = new Date(s.ts);
+    log.innerHTML += `<div class="log-item"><div>${escapeHtml(s.name)}</div><div class="lmeta"> ${d.getDate()}/${d.getMonth()+1} · ${s.min}د</div></div>`;
+  });
+}
+
+function renderAchievements() {
+  const grid = $('ach-grid');
+  grid.innerHTML = '';
+  ACHIEVEMENTS.forEach(a => {
+    const unlocked = meta.unlockedAch.includes(a.id);
+    grid.innerHTML += `
+      <div class="ach ${unlocked ? 'unlocked' : ''}">
+        <div class="icon">${a.icon}</div>
+        <div class="title">${a.title}</div>
+        <div class="desc">${a.desc}</div>
+      </div>`;
+  });
+}
+
+function checkAchievements() {
+  let newOnes = [];
+  ACHIEVEMENTS.forEach(a => {
+    if (!meta.unlockedAch.includes(a.id) && a.check(sessions, meta)) {
+      meta.unlockedAch.push(a.id);
+      newOnes.push(a);
+    }
+  });
+  if (newOnes.length) {
+    saveMeta();
+    renderAchievements();
+    showToast('إنجاز جديد: ' + newOnes[0].title + ' ' + newOnes[0].icon);
+    speak('مبروك، فتحت إنجاز جديد');
+  }
+}
+
+function computeConsistency() {
+  const days = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    days.push(dateStrOf(d.getTime()));
+  }
+  let hit = 0;
+  days.forEach(key => {
+    const min = sessions.filter(s => dateStrOf(s.ts) === key && s.cat !== 'break').reduce((a, b) => a + b.min, 0);
+    if (min > 0) hit++;
+  });
+  return Math.round((hit / 14) * 100);
+}
+
+function renderConsistency() {
+  const pct = computeConsistency();
+  $('consistency-fill').style.width = pct + '%';
+  $('consistency-label').textContent = pct + '%';
+}
+
+function computeBestHour() {
+  const buckets = {};
+  sessions.filter(s => s.cat !== 'break').forEach(s => {
+    const h = new Date(s.ts).getHours();
+    buckets[h] = (buckets[h] || 0) + s.min;
+  });
+  let bestH = null, bestMin = 0;
+  Object.keys(buckets).forEach(h => {
+    if (buckets[h] > bestMin) { bestMin = buckets[h]; bestH = parseInt(h); }
+  });
+  return bestH;
+}
+
+function formatHourRange(h) {
+  const period = h < 12 ? 'صباحاً' : (h < 17 ? 'الظهر' : (h < 20 ? 'العصر' : 'بالليل'));
+  return h + ':00 ' + period;
+}
+
+function renderBestTime() {
+  const workCount = sessions.filter(s => s.cat !== 'break').length;
+  if (workCount < 3) {
+    $('best-time-text').textContent = 'كمّل كام جلسة كمان عشان نعرف أنسب وقت ليك';
+    return;
+  }
+  const h = computeBestHour();
+  if (h === null) {
+    $('best-time-text').textContent = 'لسه مفيش بيانات كفاية';
+    return;
+  }
+  $('best-time-text').textContent = 'بتنجز أكتر حوالي الساعة ' + formatHourRange(h) + ' — لو ظبطت مواعيدك حواليها هتفرق معاك';
+}
+
+function bumpStreak() {
+  const today = todayStr();
+  if (meta.streak.lastDate === today) return;
+  if (meta.streak.lastDate) {
+    const last = new Date(meta.streak.lastDate);
+    const now = new Date(today);
+    const diff = Math.round((now - last) / 86400000);
+    if (diff === 1) meta.streak.count++;
+    else meta.streak.count = 1;
+  } else {
+    meta.streak.count = 1;
+  }
+  meta.streak.lastDate = today;
+  if (meta.streak.count > meta.streak.longest) meta.streak.longest = meta.streak.count;
+}
+
+$('add-btn').addEventListener('click', () => {
+  const name = $('task-name').value.trim();
+  const cat = $('task-cat').value;
+  const min = parseInt($('task-min').value) || 25;
+  if (!name) return showToast('اكتب اسم المهمة');
+  tasks.push({ id: 't' + Date.now(), name, cat, min });
+  $('task-name').value = '';
+  saveTasks();
+  renderTasks();
+});
+
+$('goal-input').addEventListener('change', () => {
+  meta.dailyGoalMin = parseInt($('goal-input').value) || 60;
+  saveMeta();
+  renderGoal();
+  renderChart();
+});
+
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  saveTasks();
+  renderTasks();
+  showToast('اتمسحت المهمة');
+}
+
+function bindTimerControls() {
+  const p = $('pause-btn');
+  const c = $('cancel-btn');
+  if (p) p.onclick = togglePause;
+  if (c) c.onclick = closeTimer;
+}
+
+function startTimer(id) {
+  const task = tasks.find(t => t.id === id);
+  if (!task) return;
+  activeTimer = {
+    taskId: id,
+    taskName: task.name,
+    taskCat: task.cat,
+    total: task.min * 60,
+    endTime: Date.now() + task.min * 60000,
+    paused: false
+  };
+  localStorage.setItem('workshop:activeTimer', JSON.stringify(activeTimer));
+
+  if (window.Android && window.Android.startFocusTimer) {
+    try {
+      window.Android.startFocusTimer(
+        task.min * 60000,
+        String(task.id),
+        String(task.name),
+        String(task.cat || 'other')
+      );
+    } catch(e) {}
+  }
+
+  $('timer-name').textContent = task.name;
+  $('timer-actions').innerHTML = `
+    <button class="btn-ghost" id="pause-btn">وقف</button>
+    <button class="btn-danger" id="cancel-btn">قفل</button>
+  `;
+  bindTimerControls();
+  $('overlay').classList.add('show');
+  updateClock();
+  activeTimer.interval = setInterval(tick, 1000);
+  rotateQuote();
+  activeTimer.quoteInt = setInterval(rotateQuote, 9000);
+}
+
+function rotateQuote() {
+  $('timer-quote').textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+}
+
+function getRemaining() {
+  if (!activeTimer) return 0;
+  if (activeTimer.paused) return activeTimer.remainingAtPause;
+  return Math.max(0, Math.round((activeTimer.endTime - Date.now()) / 1000));
+}
+
+function updateClock() {
+  const r = getRemaining();
+  const m = String(Math.floor(r / 60)).padStart(2, '0');
+  const s = String(r % 60).padStart(2, '0');
+  $('timer-clock').textContent = m + ':' + s;
+}
+
+function tick() {
+  if (!activeTimer || activeTimer.paused) return;
+  updateClock();
+  if (getRemaining() <= 0) finishTimer();
+}
+
+function togglePause() {
+  if (!activeTimer) return;
+  if (!activeTimer.paused) {
+    activeTimer.remainingAtPause = getRemaining();
+    activeTimer.paused = true;
+
+    if (window.Android && window.Android.pauseFocusTimer) {
+      try { window.Android.pauseFocusTimer(); } catch(e) {}
+    }
+
+    $('pause-btn').textContent = 'كمّل';
+  } else {
+    activeTimer.endTime = Date.now() + activeTimer.remainingAtPause * 1000;
+    activeTimer.paused = false;
+
+    if (window.Android && window.Android.resumeFocusTimer) {
+      try { window.Android.resumeFocusTimer(); } catch(e) {}
+    }
+
+    $('pause-btn').textContent = 'وقف';
+  }
+  localStorage.setItem('workshop:activeTimer', JSON.stringify(activeTimer));
+}
+
+function closeTimer() {
+  if (activeTimer) {
+    clearInterval(activeTimer.interval);
+    clearInterval(activeTimer.quoteInt);
+  }
+  activeTimer = null;
+  localStorage.removeItem('workshop:activeTimer');
+  $('overlay').classList.remove('show');
+}
+
+
+function handleNativeTimerFinished(elapsedMs, durationMs, completed, taskId, taskName, taskCat) {
+  try {
+    if (!taskName) return;
+
+    // منع تسجيل نفس الجلسة مرتين
+    const finishKey = String(taskId || '') + ':' + String(durationMs || '') + ':' + String(Math.round((Date.now() / 1000) / 5));
+    const lastFinishKey = localStorage.getItem('workshop:lastNativeFinish');
+
+    if (lastFinishKey === finishKey) return;
+    localStorage.setItem('workshop:lastNativeFinish', finishKey);
+
+    if (activeTimer) {
+      clearInterval(activeTimer.interval);
+      clearInterval(activeTimer.quoteInt);
+    }
+
+    localStorage.removeItem('workshop:activeTimer');
+
+    const doneMin = Math.max(1, Math.round((elapsedMs || durationMs || 0) / 60000));
+
+    sessions.push({
+      name: taskName,
+      cat: taskCat || 'other',
+      min: doneMin,
+      ts: Date.now()
+    });
+
+    meta.xp = (meta.xp || 0) + doneMin;
+
+    bumpStreak();
+
+    if (taskId) {
+      tasks = tasks.filter(t => String(t.id) !== String(taskId));
+    }
+
+    saveTasks();
+    saveSessions();
+    saveMeta();
+    renderAll();
+    checkAchievements();
+    autoBackup();
+
+    if (window.Android && window.Android.updateWidgetData) {
+      try {
+        const today = todayStr();
+        const todayMin = sessions
+          .filter(s => dateStrOf(s.ts) === today && s.cat !== 'break')
+          .reduce((a, b) => a + b.min, 0);
+
+        const streakValue = meta.streak || meta.currentStreak || 0;
+        window.Android.updateWidgetData(
+          String(streakValue),
+          String(todayMin),
+          String(meta.dailyGoalMin || 60)
+        );
+      } catch(e) {}
+    }
+
+    const today = todayStr();
+    const todayMin = sessions
+      .filter(s => dateStrOf(s.ts) === today && s.cat !== 'break')
+      .reduce((a, b) => a + b.min, 0);
+
+    if (todayMin >= meta.dailyGoalMin &&
+        todayMin - doneMin < meta.dailyGoalMin) {
+      showCongrats(
+        'هدف اليوم اتحقق!',
+        'أنجزت ' + todayMin + ' دقيقة النهارده. عاش يا وحش!'
+      );
+    }
+
+    activeTimer = null;
+
+    $('overlay').classList.add('show');
+    $('timer-clock').textContent = completed ? 'تم ✓' : 'انتهى';
+    $('timer-name').textContent = taskName;
+    $('timer-quote').textContent = 'أحسنت! خلصت "' + taskName + '"';
+    $('timer-actions').innerHTML = `
+      <button class="btn-start" onclick="startBreak(5)">استراحة 5</button>
+      <button class="btn-start" onclick="startBreak(15)">استراحة 15</button>
+      <button class="btn-ghost" onclick="closeTimer()">إنهاء</button>
+    `;
+
+    if (!meta.soundMuted) {
+      speak('انتهى وقت المهمة يا ' + (meta.userName || '') );
+    }
+
+    vibratePattern('400,150,400,150,700');
+
+  } catch(e) {
+    console.error('Native timer finish error:', e);
+  }
+}
+
+window.handleNativeTimerFinished = handleNativeTimerFinished;
+
+function finishTimer() {
+  // إذا كان المؤقت تديره خدمة Android، فالخدمة هي المسؤولة عن تسجيل النتيجة.
+  if (activeTimer && activeTimer.taskId &&
+      window.Android && window.Android.finishFocusTimer) {
+    try {
+      window.Android.finishFocusTimer();
+      return;
+    } catch(e) {}
+  }
+
+  clearInterval(activeTimer.interval);
+  clearInterval(activeTimer.quoteInt);
+  localStorage.removeItem('workshop:activeTimer');
+
+  vibratePattern('400,150,400,150,700');
+
+  const namePart = meta.userName ? ' يا ' + meta.userName : '';
+  speak('انتهى وقت المهمة' + namePart);
+
+  const doneName = activeTimer.taskName;
+  const doneMin = Math.round(activeTimer.total / 60);
+
+  sessions.push({
+    name: doneName,
+    cat: activeTimer.taskCat,
+    min: doneMin,
+    ts: Date.now()
+  });
+
+  meta.xp = (meta.xp || 0) + doneMin;
+  bumpStreak();
+  tasks = tasks.filter(t => t.id !== activeTimer.taskId);
+  saveTasks();
+  saveSessions();
+  saveMeta();
+  renderAll();
+  checkAchievements();
+  autoBackup();
+
+  const today = todayStr();
+  const todayMin = sessions.filter(s => dateStrOf(s.ts) === today && s.cat !== 'break').reduce((a, b) => a + b.min, 0);
+  if (todayMin >= meta.dailyGoalMin && todayMin - doneMin < meta.dailyGoalMin) {
+    showCongrats('هدف اليوم اتحقق!', 'أنجزت ' + todayMin + ' دقيقة النهارده. عاش يا وحش!');
+  }
+
+  $('timer-clock').textContent = 'تم ✓';
+  $('timer-quote').textContent = 'أحسنت! خلصت "' + doneName + '"';
+  $('timer-actions').innerHTML = `
+    <button class="btn-start" onclick="startBreak(5)">استراحة 5</button>
+    <button class="btn-start" onclick="startBreak(15)">استراحة 15</button>
+    <button class="btn-ghost" onclick="closeTimer()">إنهاء</button>
+  `;
+}
+
+function startBreak(min) {
+  activeTimer = {
+    isBreak: true,
+    breakMin: min,
+    total: min * 60,
+    endTime: Date.now() + min * 60000,
+    paused: false
+  };
+  localStorage.setItem('workshop:activeTimer', JSON.stringify(activeTimer));
+  $('timer-name').textContent = 'استراحة ' + min + ' دقائق';
+  $('timer-quote').textContent = 'خد نفس، افرد ظهرك، واشرب مية.';
+  $('timer-actions').innerHTML = `
+    <button class="btn-ghost" id="pause-btn">وقف</button>
+    <button class="btn-danger" id="cancel-btn">قفل</button>
+  `;
+  bindTimerControls();
+  updateClock();
+  activeTimer.interval = setInterval(tick, 1000);
+}
+
+function showCongrats(title, msg) {
+  $('congrats-title').textContent = title;
+  $('congrats-msg').textContent = msg;
+  $('congrats').classList.add('show');
+  speak(title + '. ' + msg);
+}
+
+function closeCongrats() {
+  $('congrats').classList.remove('show');
+}
+
+function resumeTimer() {
+  const raw = localStorage.getItem('workshop:activeTimer');
+  if (!raw) return;
+  try {
+    activeTimer = JSON.parse(raw);
+    $('timer-name').textContent = activeTimer.isBreak ? ('استراحة ' + activeTimer.breakMin + ' دقائق') : activeTimer.taskName;
+    $('timer-actions').innerHTML = `
+      <button class="btn-ghost" id="pause-btn">${activeTimer.paused ? 'كمّل' : 'وقف'}</button>
+      <button class="btn-danger" id="cancel-btn">قفل</button>
+    `;
+    bindTimerControls();
+    $('overlay').classList.add('show');
+    if (activeTimer.isBreak) {
+      $('timer-quote').textContent = 'خد نفس، افرد ظهرك، واشرب مية.';
+    } else {
+      rotateQuote();
+      if (!activeTimer.paused) activeTimer.quoteInt = setInterval(rotateQuote, 9000);
+    }
+    if (getRemaining() <= 0 && !activeTimer.paused) {
+      finishTimer();
+      return;
+    }
+    updateClock();
+    if (!activeTimer.paused) {
+      activeTimer.interval = setInterval(tick, 1000);
+    }
+  } catch(e) {}
+}
+
+function quickStartCategory(catId) {
+  try {
+    $('task-cat').value = catId;
+    window.scrollTo(0, 0);
+    $('task-name').focus();
+    const cat = meta.categories.find(c => c.id === catId);
+    showToast('جاهز تضيف مهمة ' + (cat ? cat.name : ''));
+  } catch(e) {}
+}
+window.quickStartCategory = quickStartCategory;
+
+$('mute-btn').addEventListener('click', () => {
+  meta.soundMuted = !meta.soundMuted;
+  saveMeta();
+  updateMuteBtn();
+});
+
+function updateMuteBtn() {
+  $('mute-btn').textContent = meta.soundMuted ? '🔇 مكتوم' : '🔊 الصوت';
+}
+
+$('reminder-save-btn').addEventListener('click', () => {
+  const val = $('reminder-time').value;
+  if (!val) { showToast('اختار وقت الأول'); return; }
+  const parts = val.split(':');
+  const h = parseInt(parts[0], 10);
+  const m = parseInt(parts[1], 10);
+  meta.reminderHour = h;
+  meta.reminderMinute = m;
+  meta.reminderOn = true;
+  saveMeta();
+  if (window.Android && window.Android.scheduleReminder) {
+    try { window.Android.scheduleReminder(h, m); } catch(e) {}
+  }
+  updateReminderStatus();
+  showToast('اتفعل التذكير الساعة ' + val);
+});
+
+$('reminder-cancel-btn').addEventListener('click', () => {
+  meta.reminderOn = false;
+  saveMeta();
+  if (window.Android && window.Android.cancelReminder) {
+    try { window.Android.cancelReminder(); } catch(e) {}
+  }
+  updateReminderStatus();
+  showToast('اتلغى التذكير');
+});
+
+function updateReminderStatus() {
+  const el = $('reminder-status');
+  if (meta.reminderOn) {
+    const hh = String(meta.reminderHour).padStart(2, '0');
+    const mm = String(meta.reminderMinute).padStart(2, '0');
+    el.textContent = 'التذكير شغال الساعة ' + hh + ':' + mm + ' يومياً';
+  } else {
+    el.textContent = 'التذكير متوقف';
+  }
+}
+
+$('export-btn').addEventListener('click', () => {
+  const data = { tasks, sessions, meta, date: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'workshop-backup.json';
+  a.click();
+  showToast('تم التصدير');
+});
+
+$('import-file').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      tasks = data.tasks || [];
+      sessions = data.sessions || [];
+      meta = Object.assign(meta, data.meta || {});
+      saveTasks(); saveSessions(); saveMeta();
+      renderAll();
+      showToast('تم الاستيراد بنجاح');
+    } catch(err) {
+      showToast('الملف مش صالح');
+    }
+  };
+  reader.readAsText(file);
+});
+
+loadState();
+</script>
+
+<!-- FOCUSBRICK_ALL_FEATURES_V1 -->
+
+<style>
+#fbx-panel{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:99999;display:none;overflow:auto}
+#fbx-panel.open{display:block}
+.fbx-box{max-width:760px;margin:20px auto;background:var(--panel,#171a21);color:var(--text,#eee);border:1px solid var(--line,#30343d);border-radius:18px;padding:18px;box-shadow:0 20px 70px #0008}
+.fbx-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
+.fbx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fbx-card{background:var(--panel2,#20242c);border:1px solid var(--line,#30343d);border-radius:14px;padding:13px}
+.fbx-card b{display:block;margin-bottom:6px}
+.fbx-value{font-size:22px;font-weight:800}
+.fbx-tabs{display:flex;gap:6px;overflow:auto;margin:10px 0}
+.fbx-tab{white-space:nowrap;padding:8px 12px;border-radius:10px;border:1px solid var(--line,#30343d);background:transparent;color:inherit}
+.fbx-tab.active{background:var(--blue,#4b8cff);color:white}
+.fbx-section{display:none}
+.fbx-section.active{display:block}
+.fbx-bar{height:10px;border-radius:8px;background:var(--panel2,#20242c);overflow:hidden}
+.fbx-bar i{display:block;height:100%;background:var(--blue,#4b8cff)}
+.fbx-calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.fbx-day{min-height:30px;border-radius:5px;background:var(--panel2,#20242c);display:flex;align-items:center;justify-content:center;font-size:10px}
+.fbx-day.hot{background:var(--green,#43b581);color:white}
+.fbx-template{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border-bottom:1px solid var(--line,#30343d)}
+.fbx-stage{font-size:42px;text-align:center;padding:12px}
+.fbx-close{border:0;background:transparent;color:inherit;font-size:25px}
+.fbx-input{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--line,#30343d);background:var(--panel2,#20242c);color:inherit;margin:5px 0}
+.fbx-onboard{position:fixed;inset:0;background:#0b0d11;z-index:100000;display:none;align-items:center;justify-content:center;padding:20px}
+.fbx-onboard.show{display:flex}
+.fbx-onbox{max-width:500px;width:100%;text-align:center;background:var(--panel,#171a21);padding:25px;border-radius:20px}
+@media(max-width:600px){.fbx-grid{grid-template-columns:1fr}.fbx-box{margin:8px;padding:12px}}
+</style>
+
+<div id="fbx-panel">
+ <div class="fbx-box">
+  <div class="fbx-head">
+   <h2>🧱 FocusBrick — مركز البناء</h2>
+   <button class="fbx-close" onclick="FBX.close()">×</button>
+  </div>
+
+  <div class="fbx-tabs">
+   <button class="fbx-tab active" onclick="FBX.tab('home',this)">🏠 الرئيسية</button>
+   <button class="fbx-tab" onclick="FBX.tab('stats',this)">📊 التحليلات</button>
+   <button class="fbx-tab" onclick="FBX.tab('calendar',this)">📅 التقويم</button>
+   <button class="fbx-tab" onclick="FBX.tab('templates',this)">📚 القوالب</button>
+   <button class="fbx-tab" onclick="FBX.tab('profile',this)">👤 Profile</button>
+   <button class="fbx-tab" onclick="FBX.tab('settings',this)">⚙️ Settings</button>
+  </div>
+
+  <section class="fbx-section active" id="fbx-home">
+   <div class="fbx-card">
+    <div class="fbx-stage" id="fbx-stage-icon">🧱</div>
+    <h3 id="fbx-stage-name" style="text-align:center">طوبة</h3>
+    <div class="fbx-bar"><i id="fbx-stage-bar"></i></div>
+    <p id="fbx-stage-text" style="text-align:center"></p>
+   </div>
+   <br>
+   <div class="fbx-grid">
+    <div class="fbx-card"><b>⭐ XP</b><div class="fbx-value" id="fbx-xp">0</div></div>
+    <div class="fbx-card"><b>🏅 المستوى</b><div class="fbx-value" id="fbx-level">1</div></div>
+    <div class="fbx-card"><b>🔥 Streak</b><div class="fbx-value" id="fbx-streak">0</div></div>
+    <div class="fbx-card"><b>🏆 الإنجازات</b><div class="fbx-value" id="fbx-ach">0</div></div>
+   </div>
+   <br>
+   <div class="fbx-card">
+    <b>🎯 الهدف الأسبوعي</b>
+    <div id="fbx-weekgoal"></div>
+   </div>
+   <br>
+   <div class="fbx-card">
+    <b>🧠 Focus Insights</b>
+    <p id="fbx-insights"></p>
+   </div>
+  </section>
+
+  <section class="fbx-section" id="fbx-stats">
+   <div class="fbx-grid">
+    <div class="fbx-card"><b>اليوم</b><div class="fbx-value" id="fbx-today">0 د</div></div>
+    <div class="fbx-card"><b>الأسبوع</b><div class="fbx-value" id="fbx-week">0 د</div></div>
+    <div class="fbx-card"><b>الشهر</b><div class="fbx-value" id="fbx-month">0 د</div></div>
+    <div class="fbx-card"><b>الإجمالي</b><div class="fbx-value" id="fbx-total">0 د</div></div>
+    <div class="fbx-card"><b>أطول جلسة</b><div class="fbx-value" id="fbx-longest">0 د</div></div>
+    <div class="fbx-card"><b>عدد الجلسات</b><div class="fbx-value" id="fbx-count">0</div></div>
+   </div>
+   <br>
+   <div class="fbx-card">
+    <b>📚 حسب المجال</b>
+    <div id="fbx-cats"></div>
+   </div>
+  </section>
+
+  <section class="fbx-section" id="fbx-calendar">
+   <div class="fbx-card">
+    <h3>📅 Activity Calendar</h3>
+    <div class="fbx-calendar" id="fbx-cal"></div>
+   </div>
+  </section>
+
+  <section class="fbx-section" id="fbx-templates">
+   <div class="fbx-card">
+    <h3>🇬🇧 English</h3>
+    <div id="fbx-english"></div>
+   </div>
+   <br>
+   <div class="fbx-card">
+    <h3>💻 Programming</h3>
+    <div id="fbx-programming"></div>
+   </div>
+  </section>
+
+  <section class="fbx-section" id="fbx-profile">
+   <div class="fbx-card">
+    <h3>👤 Profile</h3>
+    <input class="fbx-input" id="fbx-name" placeholder="اسمك">
+    <input class="fbx-input" id="fbx-daily" type="number" min="10" placeholder="الهدف اليومي بالدقائق">
+    <input class="fbx-input" id="fbx-weekly" type="number" min="30" placeholder="الهدف الأسبوعي بالدقائق">
+    <button class="btn-add" onclick="FBX.saveProfile()">حفظ الملف الشخصي</button>
+   </div>
+  </section>
+
+  <section class="fbx-section" id="fbx-settings">
+   <div class="fbx-card">
+    <h3>🎨 تخصيص</h3>
+    <button class="btn-ghost" onclick="FBX.toggleTheme()">🌙 Dark / Light</button>
+    <button class="btn-ghost" onclick="FBX.toggleLang()">🌍 عربي / English</button>
+    <button class="btn-ghost" onclick="FBX.toggleSound()">🔊 الصوت</button>
+    <button class="btn-ghost" onclick="FBX.toggleVibration()">📳 الاهتزاز</button>
+   </div>
+   <br>
+   <div class="fbx-card">
+    <h3>💾 البيانات</h3>
+    <button class="btn-ghost" onclick="FBX.exportData()">تصدير Backup</button>
+    <button class="btn-ghost" onclick="FBX.importData()">استعادة Backup</button>
+   </div>
+   <br>
+   <div class="fbx-card">
+    <h3>⭐ FocusBrick Pro</h3>
+    <p>تم تجهيز بنية الميزات المدفوعة لتوسيع التطبيق لاحقًا:</p>
+    <p>📊 تحليلات متقدمة · 🧠 Insights · 🏗️ عوالم بناء · 🎵 أصوات · 🎨 Themes · ☁️ Cloud Sync · 📅 تقارير</p>
+   </div>
+  </section>
+ </div>
+</div>
+
+<div id="fbx-onboard" class="fbx-onboard">
+ <div class="fbx-onbox">
+  <div style="font-size:55px">🧱</div>
+  <h1>FocusBrick</h1>
+  <p id="fbx-ob-text">حوّل كل جلسة تركيز إلى طوبة وابنِ رحلتك خطوة بخطوة.</p>
+  <input class="fbx-input" id="fbx-ob-name" placeholder="اسمك">
+  <select class="fbx-input" id="fbx-ob-lang">
+   <option value="ar">العربية</option>
+   <option value="en">English</option>
+  </select>
+  <input class="fbx-input" id="fbx-ob-goal" type="number" value="60" min="10" placeholder="هدفك اليومي بالدقائق">
+  <button class="btn-add" onclick="FBX.finishOnboarding()">ابدأ رحلة البناء 🚀</button>
+ </div>
+</div>
+
+<script>
+/* FOCUSBRICK_ALL_FEATURES_V1 */
+(function(){
+'use strict';
+
+const KEY='focusbrick.features.v1';
+
+const E={
+ xp:0, level:1, bricks:0, weeklyGoal:300,
+ vibration:true, language:'ar', dark:true,
+ longest:0, lastMessage:'',
+ profile:{name:'',dailyGoal:60},
+ stageNames:['طوبة','حائط','غرفة','بيت','مبنى','Master Builder'],
+ stageIcons:['🧱','🧱🧱','🚪','🏠','🏢','🏆']
+};
+
+function load(){
+ try{Object.assign(E,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(_){}
+ if(!E.profile)E.profile={name:'',dailyGoal:60};
+ if(!Array.isArray(E.stageNames))E.stageNames=['طوبة','حائط','غرفة','بيت','مبنى','Master Builder'];
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(E));}
+
+function sessions(){
+ return Array.isArray(window.sessions)?window.sessions:[];
+}
+function workSessions(){
+ return sessions().filter(s=>s.cat!=='break');
+}
+function mins(a){return a.reduce((x,s)=>x+(Number(s.min)||0),0)}
+function dayKey(d){return new Date(d).toISOString().slice(0,10)}
+function today(){return dayKey(Date.now())}
+function monthKey(d){let x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')}
+function daysAgo(n){return Date.now()-n*86400000}
+
+function totalDay(k){
+ return mins(workSessions().filter(s=>dayKey(s.ts)===k))
+}
+function totalMonth(k){
+ return mins(workSessions().filter(s=>monthKey(s.ts)===k))
+}
+function weekTotal(){
+ return mins(workSessions().filter(s=>Number(s.ts)>=daysAgo(7)))
+}
+
+function calcXP(){
+ const base=mins(workSessions());
+ const bricks=workSessions().length;
+ E.xp=Math.max(E.xp||0,base+bricks*10);
+ E.level=Math.max(1,Math.floor(E.xp/250)+1);
+ E.bricks=Math.max(E.bricks||0,bricks);
+ const ls=workSessions().map(s=>Number(s.min)||0);
+ E.longest=Math.max(E.longest||0,...ls,0);
+}
+
+function stage(){
+ const b=E.bricks||0;
+ if(b>=500)return 5;
+ if(b>=200)return 4;
+ if(b>=80)return 3;
+ if(b>=25)return 2;
+ if(b>=5)return 1;
+ return 0;
+}
+
+function streak(){
+ const set=new Set(workSessions().map(s=>dayKey(s.ts)));
+ let d=new Date(); let n=0;
+ while(set.has(dayKey(d))){
+   n++;
+   d.setDate(d.getDate()-1);
+ }
+ return n;
+}
+
+function achievementCount(){
+ const a=[
+  E.bricks>=1,
+  E.bricks>=10,
+  E.bricks>=50,
+  E.bricks>=100,
+  E.xp>=500,
+  E.xp>=1000,
+  streak()>=3,
+  streak()>=7,
+  E.longest>=60,
+  sessions().length>=100
+ ];
+ return a.filter(Boolean).length;
+}
+
+function render(){
+ load(); calcXP(); save();
+
+ const st=stage();
+ const icon=document.getElementById('fbx-stage-icon');
+ const name=document.getElementById('fbx-stage-name');
+ const bar=document.getElementById('fbx-stage-bar');
+ const text=document.getElementById('fbx-stage-text');
+
+ if(icon)icon.textContent=E.stageIcons[st];
+ if(name)name.textContent=E.stageNames[st];
+ if(bar){
+   const thresholds=[5,25,80,200,500,Infinity];
+   const prev=st===0?0:thresholds[st-1];
+   const next=thresholds[st];
+   bar.style.width=next===Infinity?'100%':Math.min(100,Math.round(((E.bricks-prev)/(next-prev))*100))+'%';
+ }
+ if(text)text.textContent='🧱 '+E.bricks+' طوبة • ⭐ '+E.xp+' XP';
+
+ set('fbx-xp',E.xp);
+ set('fbx-level',E.level);
+ set('fbx-streak',streak());
+ set('fbx-ach',achievementCount());
+
+ const wt=weekTotal();
+ const wg=Number(E.weeklyGoal)||300;
+ const w=document.getElementById('fbx-weekgoal');
+ if(w)w.innerHTML='<div>'+wt+' / '+wg+' د</div><div class="fbx-bar"><i style="width:'+Math.min(100,Math.round(wt/wg*100))+'%"></i></div>';
+
+ set('fbx-today',totalDay(today())+' د');
+ set('fbx-week',wt+' د');
+ set('fbx-month',totalMonth(monthKey(Date.now()))+' د');
+ set('fbx-total',mins(workSessions())+' د');
+ set('fbx-longest',E.longest+' د');
+ set('fbx-count',workSessions().length);
+
+ renderCats();
+ renderCalendar();
+ renderTemplates();
+ renderInsights();
+
+ const n=document.getElementById('fbx-name');
+ const dg=document.getElementById('fbx-daily');
+ const wg2=document.getElementById('fbx-weekly');
+ if(n)n.value=E.profile.name||'';
+ if(dg)dg.value=E.profile.dailyGoal||60;
+ if(wg2)wg2.value=E.weeklyGoal||300;
+}
+function set(id,v){const x=document.getElementById(id);if(x)x.textContent=v}
+
+function renderCats(){
+ const box=document.getElementById('fbx-cats'); if(!box)return;
+ const all=workSessions();
+ const cats={};
+ all.forEach(s=>{const c=s.cat||'other';cats[c]=(cats[c]||0)+(Number(s.min)||0)});
+ box.innerHTML='';
+ Object.keys(cats).forEach(c=>{
+   const div=document.createElement('div');
+   div.innerHTML='<p><b>'+esc(c)+'</b> — '+cats[c]+' د</p><div class="fbx-bar"><i style="width:'+Math.min(100,Math.round(cats[c]/Math.max(1,mins(all))*100))+'%"></i></div>';
+   box.appendChild(div);
+ });
+}
+
+function renderCalendar(){
+ const box=document.getElementById('fbx-cal');if(!box)return;
+ box.innerHTML='';
+ for(let i=34;i>=0;i--){
+   const k=dayKey(daysAgo(i));
+   const m=totalDay(k);
+   const d=document.createElement('div');
+   d.className='fbx-day'+(m?' hot':'');
+   d.title=k+' — '+m+' د';
+   d.textContent=new Date(daysAgo(i)).getDate();
+   box.appendChild(d);
+ }
+}
+
+const EN=[
+ ['English vocabulary','15','english'],
+ ['English reading','20','english'],
+ ['English listening','20','english'],
+ ['English grammar','25','english'],
+ ['English speaking','15','english']
+];
+const PROG=[
+ ['Python practice','30','programming'],
+ ['Java practice','30','programming'],
+ ['Web development','30','programming'],
+ ['Algorithms','30','programming'],
+ ['Build FocusBrick','45','programming']
+];
+
+function templates(arr,id){
+ const box=document.getElementById(id);if(!box)return;
+ box.innerHTML='';
+ arr.forEach(x=>{
+   const row=document.createElement('div');row.className='fbx-template';
+   row.innerHTML='<span>'+x[0]+' — '+x[1]+' د</span><button class="btn-ghost">إضافة</button>';
+   row.querySelector('button').onclick=function(){
+     if(window.tasks){
+       const t={id:'fbt'+Date.now(),name:x[0],cat:x[2],min:Number(x[1])};
+       window.tasks.push(t);
+       if(typeof saveTasks==='function')saveTasks();
+       if(typeof renderAll==='function')renderAll();
+     }
+     FBX.close();
+   };
+   box.appendChild(row);
+ });
+}
+function renderTemplates(){templates(EN,'fbx-english');templates(PROG,'fbx-programming')}
+
+function renderInsights(){
+ const box=document.getElementById('fbx-insights');if(!box)return;
+ const ws=weekTotal();
+ const count=workSessions().length;
+ const avg=count?Math.round(mins(workSessions())/count):0;
+ const hours={};
+ workSessions().forEach(s=>{
+   const h=new Date(s.ts).getHours();
+   hours[h]=(hours[h]||0)+(Number(s.min)||0);
+ });
+ let best=null,bestM=0;
+ Object.keys(hours).forEach(h=>{if(hours[h]>bestM){bestM=hours[h];best=Number(h)}});
+ const bestText=best===null?'لا توجد بيانات بعد':(String(best).padStart(2,'0')+':00');
+ box.textContent='متوسط الجلسة: '+avg+' دقيقة. هذا الأسبوع: '+ws+' دقيقة. أفضل وقت مسجل: '+bestText+'. استمر في البناء!';
+}
+
+function esc(s){
+ return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function open(){document.getElementById('fbx-panel').classList.add('open');render()}
+function close(){document.getElementById('fbx-panel').classList.remove('open')}
+function tab(id,b){
+ document.querySelectorAll('.fbx-section').forEach(x=>x.classList.remove('active'));
+ document.querySelectorAll('.fbx-tab').forEach(x=>x.classList.remove('active'));
+ const x=document.getElementById('fbx-'+id);if(x)x.classList.add('active');
+ if(b)b.classList.add('active');
+ render();
+}
+
+function saveProfile(){
+ E.profile.name=document.getElementById('fbx-name').value.trim();
+ E.profile.dailyGoal=Number(document.getElementById('fbx-daily').value)||60;
+ E.weeklyGoal=Number(document.getElementById('fbx-weekly').value)||300;
+ if(window.meta){
+   window.meta.userName=E.profile.name;
+   window.meta.dailyGoalMin=E.profile.dailyGoal;
+   if(typeof saveMeta==='function')saveMeta();
+ }
+ save();render();alert('تم حفظ الملف الشخصي ✓');
+}
+
+function toggleTheme(){
+ E.dark=!E.dark;
+ document.documentElement.style.colorScheme=E.dark?'dark':'light';
+ document.body.style.filter=E.dark?'':'brightness(1.08)';
+ save();
+}
+function toggleLang(){
+ E.language=E.language==='ar'?'en':'ar';
+ save();
+ alert(E.language==='ar'?'العربية مفعلة — ترجمة الواجهة الكاملة ستتوسع مع نظام اللغات.':'English mode enabled.');
+}
+function toggleSound(){
+ if(window.meta){
+   window.meta.soundMuted=!window.meta.soundMuted;
+   if(typeof saveMeta==='function')saveMeta();
+   if(typeof updateMuteBtn==='function')updateMuteBtn();
+ }
+}
+function toggleVibration(){
+ E.vibration=!E.vibration;save();
+ if(E.vibration && navigator.vibrate)navigator.vibrate(60);
+}
+
+function exportData(){
+ const data={
+   version:1,
+   featureState:E,
+   tasks:window.tasks||[],
+   sessions:window.sessions||[],
+   meta:window.meta||{}
+ };
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='focusbrick-backup.json';
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+function importData(){
+ const input=document.createElement('input');
+ input.type='file';input.accept='.json,application/json';
+ input.onchange=e=>{
+   const f=e.target.files[0];if(!f)return;
+   const r=new FileReader();
+   r.onload=()=>{
+    try{
+     const d=JSON.parse(r.result);
+     if(d.featureState)Object.assign(E,d.featureState);
+     if(Array.isArray(d.tasks)&&window.tasks){
+       window.tasks.length=0;d.tasks.forEach(x=>window.tasks.push(x));
+       if(typeof saveTasks==='function')saveTasks();
+     }
+     if(Array.isArray(d.sessions)&&window.sessions){
+       window.sessions.length=0;d.sessions.forEach(x=>window.sessions.push(x));
+       if(typeof saveSessions==='function')saveSessions();
+     }
+     if(d.meta&&window.meta){
+       Object.assign(window.meta,d.meta);
+       if(typeof saveMeta==='function')saveMeta();
+     }
+     save();render();
+     if(typeof renderAll==='function')renderAll();
+     alert('تمت الاستعادة ✓');
+    }catch(err){alert('ملف Backup غير صالح');}
+   };
+   r.readAsText(f);
+ };
+ input.click();
+}
+
+function finishOnboarding(){
+ E.profile.name=document.getElementById('fbx-ob-name').value.trim();
+ E.language=document.getElementById('fbx-ob-lang').value;
+ E.profile.dailyGoal=Number(document.getElementById('fbx-ob-goal').value)||60;
+ E.weeklyGoal=E.profile.dailyGoal*5;
+ E.onboarded=true;
+ if(window.meta){
+   window.meta.userName=E.profile.name;
+   window.meta.dailyGoalMin=E.profile.dailyGoal;
+   if(typeof saveMeta==='function')saveMeta();
+ }
+ save();
+ document.getElementById('fbx-onboard').classList.remove('show');
+ render();
+}
+
+window.FBX={open,close,tab,saveProfile,toggleTheme,toggleLang,toggleSound,toggleVibration,exportData,importData,finishOnboarding,render};
+
+load();
+
+document.addEventListener('DOMContentLoaded',function(){
+ const host=document.createElement('div');
+ host.innerHTML='<button id="fbx-open-btn" class="btn-ghost" style="position:fixed;bottom:14px;left:14px;z-index:9998;border-radius:12px">🧱 FocusBrick</button>';
+ document.body.appendChild(host);
+ document.getElementById('fbx-open-btn').onclick=open;
+
+ if(!E.onboarded){
+   setTimeout(()=>document.getElementById('fbx-onboard').classList.add('show'),400);
+ }
+
+ render();
+});
+
+window.addEventListener('storage',render);
+window.addEventListener('focus',render);
+})();
+</script>
+
+<!-- END FOCUSBRICK_ALL_FEATURES_V1 -->
+
+<script>
+// Progressive Web App shell. Android's native bridge remains available when running inside the original APK.
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
